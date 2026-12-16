@@ -1,0 +1,23 @@
+{
+  "name": "dabba-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dabba home-cook lunch subscription marketplace: REST API",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/migrate.js",
+    "seed": "node seed/index.js",
+    "seed:reset": "node seed/index.js --reset",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.js\" \"src/**/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  }
+}
