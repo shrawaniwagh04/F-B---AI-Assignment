@@ -89,7 +89,7 @@ cmd_create() {
     echo "created: $WT (branch $BRANCH from $base)"
   fi
 
-  local pending; pending="$(g status --porcelain -- "$PREFIX" | wc -l | tr -d ' ')"
+  local pending; pending="$(g status --porcelain -- "${PREFIX:-.}" | wc -l | tr -d ' ')"
   if [ "$pending" != "0" ]; then
     echo "warning: $pending uncommitted change(s) under '${PREFIX}' in the main worktree are NOT in the new worktree"
   fi

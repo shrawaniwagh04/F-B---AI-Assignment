@@ -31,7 +31,7 @@ Quote every path: the repo lives under `AI Assignment/Assignment 1/`, both with 
 | Suggested ports | API `3100 + nn` (3107), Vite `5200 + nn` (5207) |
 | Database | its own `server/data/dabba.sqlite` (git-ignored, so each worktree starts empty) |
 
-The git repo root is the parent folder, which also holds a **different project** (Interview Tracking System). A worktree checks out the whole repo; work only inside its `Assignment 1/` folder.
+`Assignment 1/` is its own git repo, so a worktree holds only Dabba. Its parent folder is a **different** repo (Interview Tracking System) that ignores `Assignment 1/` and `Assignment 1-worktrees/` through its local `.git/info/exclude`; never run git commands for Dabba against it.
 
 ## 0. Pick the action
 
