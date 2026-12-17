@@ -1,0 +1,27 @@
+# Session index
+
+One Markdown export per Claude Code session on Dabba, numbered by start time (IST).
+
+| # | Started (IST) | File | About |
+|---|---|---|---|
+| 01 | 2026-12-16 14:08 | [session-01-requirements-doc-from-client-transcript-2026-12-16.md](session-01-requirements-doc-from-client-transcript-2026-12-16.md) | Analysed the client discovery-call transcript and wrote `requirement.md`; three rounds of multiple-choice questions took it to v0.3 with decisions D-08 to D-22. |
+| 02 | 2026-12-16 14:16 | [session-02-module-split-and-specs-2026-12-16.md](session-02-module-split-and-specs-2026-12-16.md) | Split the requirements into 13 modules (`modules/MODULES.md`), wrote a `spec.md` for each, then added the security baseline SEC-B01 to SEC-B12 and labelled everything not said by the client. |
+| 03 | 2026-12-16 14:33 | [session-03-module-design-docs-2026-12-16.md](session-03-module-design-docs-2026-12-16.md) | Wrote the shared `modules/DESIGN.md` (stack, timeline, money, API, interim defaults) and a `design.md` for each of the 13 modules. |
+| 04 | 2026-12-16 14:46 | [session-04-claude-md-init-2026-12-16.md](session-04-claude-md-init-2026-12-16.md) | Ran `/init` to create `CLAUDE.md`: document hierarchy, editing rules and the warning not to mix Dabba with the Interview Tracking System. |
+| 05 | 2026-12-16 21:09 | [session-05-module-plans-2026-12-16.md](session-05-module-plans-2026-12-16.md) | Wrote a `plan.md` for each module and the shared `modules/PLAN.md` (215 tasks, build slots, AC-to-test tables). |
+| 06 | 2026-12-16 21:34 | [session-06-review-skills-2026-12-16.md](session-06-review-skills-2026-12-16.md) | Used skill-creator to make four project review skills: ui-review, ux-review, code-quality-review and performance-review. |
+| 07 | 2026-12-16 21:47 | [session-07-ux-review-skill-access-2026-12-16.md](session-07-ux-review-skill-access-2026-12-16.md) | Tried `/ux-review` and asked why skills seemed unavailable; the skills worked, but there was no code to review yet. |
+| 08 | 2026-12-16 21:51 | [session-08-module-task-lists-2026-12-16.md](session-08-module-task-lists-2026-12-16.md) | Checked each plan against its spec and added a tick-box `tasks.md` per module plus the progress tracker `modules/TASKS.md`. |
+| 09 | 2026-12-16 21:53 | [session-09-conversations-folder-2026-12-16.md](session-09-conversations-folder-2026-12-16.md) | Created the earlier `conversations/` folder with Markdown copies of the sessions up to then. |
+| 10 | 2026-12-16 21:55 | [session-10-module-test-cases-2026-12-16.md](session-10-module-test-cases-2026-12-16.md) | Wrote a `test-cases.md` for each module: 358 test cases traced to ACs, rules, edge cases and security controls. |
+| 11 | 2026-12-16 21:59 | [session-11-claude-md-update-check-2026-12-16.md](session-11-claude-md-update-check-2026-12-16.md) | Checked whether `CLAUDE.md` reflected the latest work; it was missing the test-case files. |
+| 12 | 2026-12-16 22:02 | [session-12-core-foundation-build-2026-12-16.md](session-12-core-foundation-build-2026-12-16.md) | Built slot 0, the core foundation CORE-T-01 to CORE-T-15 (Express + SQLite server, React + Vite web), with 38 server and 2 web tests passing. |
+| 13 | 2026-12-16 22:17 | [session-13-build-and-conformance-skills-2026-12-16.md](session-13-build-and-conformance-skills-2026-12-16.md) | Listed the skills the project needs and created `build-module` and `spec-conformance-review`. |
+| 14 | 2026-12-16 22:21 | [session-14-build-module-false-start-2026-12-16.md](session-14-build-module-false-start-2026-12-16.md) | Two `/build-module` starts for MOD-01, both stopped by the user before any work. |
+| 15 | 2026-12-16 22:23 | [session-15-run-dabba-skill-2026-12-16.md](session-15-run-dabba-skill-2026-12-16.md) | Created the `run-dabba` skill and used it to start Dabba in dev mode (API :3000, Vite :5173). |
+| 16 | 2026-12-16 22:28 | [session-16-customer-login-placeholder-2026-12-16.md](session-16-customer-login-placeholder-2026-12-16.md) | Asked why `/customer` showed a placeholder; login comes with MOD-01, which was not built yet. |
+| 17 | 2026-12-16 22:29 | [session-17-module-builds-and-conformance-reviews-2026-12-16.md](session-17-module-builds-and-conformance-reviews-2026-12-16.md) | Long build session: MOD-01 IAM and the following modules with `/build-module`, spec-conformance reviews of MOD-01 and MOD-02, two context compactions; it ended when a request to export the sessions was refused. |
+| 18 | 2026-12-16 23:30 | [session-18-module-worktree-skill-2026-12-16.md](session-18-module-worktree-skill-2026-12-16.md) | Created the `module-worktree` skill and helper script: one git branch and worktree per module. |
+| 19 | 2026-12-16 23:33 | [session-19-own-git-repo-worktree-and-github-2026-12-16.md](session-19-own-git-repo-worktree-and-github-2026-12-16.md) | Made `Assignment 1/` its own git repo, created and synced the MOD-01 worktree, fixed the worktree script, pushed `main` and `dabba/mod-01-iam` to GitHub, and exported all sessions (this export). |
+| 20 | 2026-12-16 23:45 | [session-20-pr-flow-in-module-worktree-2026-12-16.md](session-20-pr-flow-in-module-worktree-2026-12-16.md) | Designed a raise-PR-and-merge-on-approval flow, then folded it into the `module-worktree` skill instead of a separate skill. |
+| 21 | 2026-12-16 23:53 | [session-21-session-export-rules-2026-12-16.md](session-21-session-export-rules-2026-12-16.md) | Added the session export rules to `CLAUDE.md` and created `chat-exports/` with its README. |
