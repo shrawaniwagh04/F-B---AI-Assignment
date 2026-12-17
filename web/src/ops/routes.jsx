@@ -11,6 +11,8 @@ import { SubscriptionsList } from './subscriptions/SubscriptionsList.jsx';
 import { MealChanges } from './meals/MealChanges.jsx';
 import { CapacityBoard } from './meals/CapacityBoard.jsx';
 import { MealsList, MealDetail } from './meals/MealDetail.jsx';
+import { LedgerPage, FinPayoutsPage, RefundsPage } from './finance/FinancePages.jsx';
+import { DropoutsPage, AssignPage } from './backup/BackupPages.jsx';
 
 function Home() {
   return (
@@ -28,6 +30,10 @@ const NAV = [
   { to: '/ops/meal-changes', label: 'Changes' }, // CHG-S05 (OPS and FINANCE)
   { to: '/ops/meals', label: 'Meals' }, // ORD-S04 (OPS)
   { to: '/ops/capacity', label: 'Capacity' }, // ORD-S03 (OPS)
+  { to: '/ops/backup', label: 'Drop-outs' }, // BKP-S04, S05 (OPS)
+  { to: '/ops/finance/ledger', label: 'Ledger' }, // FIN-S04 (FINANCE)
+  { to: '/ops/finance/payouts', label: 'Payouts' }, // FIN-S05 (FINANCE)
+  { to: '/ops/finance/refunds', label: 'Refunds' }, // FIN-S07 (FINANCE)
 ];
 
 export const opsRoutes = (
@@ -49,5 +55,10 @@ export const opsRoutes = (
     <Route path="meals" element={<MealsList />} />
     <Route path="meals/:id" element={<MealDetail />} />
     <Route path="capacity" element={<CapacityBoard />} />
+    <Route path="backup" element={<DropoutsPage />} />
+    <Route path="backup/assign/:id" element={<AssignPage />} />
+    <Route path="finance/ledger" element={<LedgerPage />} />
+    <Route path="finance/payouts" element={<FinPayoutsPage />} />
+    <Route path="finance/refunds" element={<RefundsPage />} />
   </Route>
 );

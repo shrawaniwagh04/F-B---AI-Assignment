@@ -239,7 +239,6 @@ test('ORD-TC-12 List does not grow after lock except by backup', () => {
   at('2026-12-31', '12:00');
 });
 
-test('ORD-TC-13 Capacity wins over the lunch guarantee', { todo: 'backup run is MOD-07 BKP (slot 7); see bkp.test.js' }, () => {});
 
 test('ORD-TC-14 Public holidays still have meals', () => {
   assert.ok(ord.mealOf(sub1.id, '2027-01-26'), 'Republic Day is a working day (D-16)');
@@ -328,7 +327,6 @@ test('ORD-TC-22 Ranking weights are settings', () => {
   }
 });
 
-test('ORD-TC-23 Backup ranks by distance first', { todo: 'backup order is MOD-07 BKP (slot 7); see bkp.test.js' }, () => {});
 
 // ---------------------------------------------------------------------------
 // 3.3 Security

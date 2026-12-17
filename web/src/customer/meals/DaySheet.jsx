@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../shared/api.js';
 import { formatRupees, formatTime } from '../../shared/format.js';
+import { BackupBanner } from './BackupBanner.jsx';
 
 function useNow(ms = 30000) {
   const [now, setNow] = useState(() => Date.now());
@@ -51,6 +52,7 @@ export function DaySheet({ meal, addresses, defaultAddressId, onChanged }) {
 
   return (
     <div className="stack small">
+      <BackupBanner meal={meal} />
       {open && <span className="muted">Change by {formatTime(meal.cutoffAt)}{left(Date.parse(meal.cutoffAt) - now) ? ` · ${left(Date.parse(meal.cutoffAt) - now)}` : ''}</span>}
       <div className="row">
         {open && meal.status === 'SCHEDULED' && <button className="link" disabled={busy} onClick={() => post('skip')}>Skip</button>}

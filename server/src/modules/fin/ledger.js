@@ -60,7 +60,7 @@ export function balance(account, partyId = null, { before = null } = {}, conn = 
 
 /** Dabba credit a subscriber holds = −Σ SUB_CREDIT lines (FIN design 5.6). */
 export function creditBalance(subscriberId, conn = db()) {
-  return -balance('SUB_CREDIT', subscriberId, {}, conn);
+  return 0 - balance('SUB_CREDIT', subscriberId, {}, conn);
 }
 
 export function txnById(id, conn = db()) {

@@ -4,6 +4,7 @@
 import { db } from '../../core/db.js';
 import { istToUtc } from '../../core/clock.js';
 import * as calendar from '../../core/calendar.js';
+import { fail } from '../../core/errors.js';
 import { creditBalance } from './ledger.js';
 
 // ---------------------------------------------------------------------------
@@ -72,6 +73,17 @@ export function myMoney(userId) {
     creditHistory: history,
     meals,
   };
+}
+
+/** GET /fin/subscribers/:id/credit (FIN-S07): credit balance and past refunds. */
+export function subscriberCredit(subscriberId) {
+  const u = db().prepare(`SELECT id, name, phone FROM user WHERE id = ? AND role = 'SUBSCRIBER'`).get(subscriberId);
+  if (!u) throw fail('NOT_FOUND', 'Subscriber not found');
+  const refunds = db()
+    .prepare('SELECT id, payment_id, amount_paise, status, requested_by, created_at FROM refund WHERE subscriber_id = ? ORDER BY id DESC')
+    .all(subscriberId)
+    .map((r) => ({ id: r.id, paymentId: r.payment_id, amountPaise: r.amount_paise, status: r.status, byUserId: r.requested_by || null, at: r.created_at }));
+  return { subscriberId: u.id, name: u.name, phone: u.phone, creditPaise: creditBalance(subscriberId), refunds };
 }
 
 // ---------------------------------------------------------------------------

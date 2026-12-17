@@ -124,6 +124,27 @@ export const SETTINGS = [
       "Dabba's commission per meal, added on top of the cook's price: customer pays cook price + this percent, cook gets 100% of their price (D-04, D-09)",
   },
   {
+    key: 'bkp.distanceFrom',
+    type: 'enum',
+    values: ['DELIVERY_ADDRESS'],
+    default: 'DELIVERY_ADDRESS',
+    description: "Backup cooks are ranked by distance from the lunch's delivery address (Until Q-19c is answered)",
+  },
+  {
+    key: 'bkp.maxDistanceKm',
+    type: 'number',
+    default: 8,
+    min: 0,
+    max: 50,
+    description: 'Backup cooks further than this from the delivery address are not used (late delivery); 0 = no limit. Design proposal to confirm with the client (BKP design 3)',
+  },
+  {
+    key: 'dlv.deliverBy',
+    type: 'time',
+    default: '12:30',
+    description: 'Lunch is delivered by this time (D-18); ops can place an unfulfilled lunch by hand only before it (BKP design 5.3)',
+  },
+  {
     key: 'fin.nonBillableMode',
     type: 'enum',
     values: ['CREDIT'],

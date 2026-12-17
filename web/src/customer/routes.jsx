@@ -1,6 +1,6 @@
 // /customer route area. Each module adds its screens here in its build slot.
 // MOD-03 SUB: S01 find cooks (home), S02 cook page, S03 subscribe, S04 payment, S05 my
-// subscriptions, S06 diet, S07 addresses, S08 group (+ join link).
+// subscriptions, S06 diet, S07 addresses, S08 group (+ join link). MOD-13 FIN: FIN-S02 my money.
 import { Route } from 'react-router-dom';
 import { AreaLayout } from '../shared/AreaLayout.jsx';
 import { RequireArea } from '../shared/RequireArea.jsx';
@@ -12,6 +12,7 @@ import { SubscriptionsList, SubscriptionDetail } from './sub/SubscriptionsPage.j
 import { DietPage } from './sub/DietPage.jsx';
 import { AddressesPage } from './sub/AddressesPage.jsx';
 import { GroupPage, JoinPage } from './sub/GroupPage.jsx';
+import { MoneyPage } from './money/MoneyPage.jsx';
 
 const NAV = [
   { to: '/customer', label: 'Find cooks' },
@@ -19,6 +20,7 @@ const NAV = [
   { to: '/customer/group', label: 'Group' },
   { to: '/customer/diet', label: 'Diet' },
   { to: '/customer/addresses', label: 'Addresses' },
+  { to: '/customer/money', label: 'Money' }, // FIN-S02
 ];
 
 export const customerRoutes = (
@@ -40,5 +42,6 @@ export const customerRoutes = (
     <Route path="addresses" element={<AddressesPage />} />
     <Route path="group" element={<GroupPage />} />
     <Route path="join/:token" element={<JoinPage />} />
+    <Route path="money" element={<MoneyPage />} />
   </Route>
 );

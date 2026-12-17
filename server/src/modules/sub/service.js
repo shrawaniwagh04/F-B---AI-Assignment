@@ -13,6 +13,7 @@ import { distanceKm } from '../../core/geo.js';
 import { iam } from '../iam/service.js';
 import { cook } from '../cook/service.js';
 import { ord } from '../ord/service.js';
+import { mealBackupInfo } from '../ord/reads.js';
 import { createPayment } from '../fin/payments.js';
 import { ratingSummary } from '../rat/stub.js';
 import { quote, period } from './quote.js';
@@ -389,7 +390,7 @@ export function subscriptionDetail(userId, id) {
   const members = repo.membersOf(id).map((m) => ({ userId: m.user_id, name: m.name, fromDate: m.from_date, status: m.status }));
   const meals = ord
     .meals({ subscriptionId: id, ...(isOwner ? {} : { subscriberIds: [userId] }) })
-    .map((m) => ({ id: m.id, date: m.date, subscriberId: m.subscriber_id, status: m.status, mealPricePaise: m.meal_price_paise, deliveryAddressId: m.delivery_address_id, ...changeInfo(m) }));
+    .map((m) => ({ id: m.id, date: m.date, subscriberId: m.subscriber_id, status: m.status, mealPricePaise: m.meal_price_paise, deliveryAddressId: m.delivery_address_id, ...mealBackupInfo(m), ...changeInfo(m) }));
   const purchases = repo.purchasesOf(id).map(purchaseDto);
   const paid = repo.purchasesOf(id).filter((p) => p.status === 'PAID');
   return {

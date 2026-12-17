@@ -8,6 +8,8 @@ import { db } from '../../core/db.js';
 import * as settings from '../../core/settings.js';
 import { ord } from '../ord/service.js';
 import { billable } from './billable.js';
+import { settleMeal } from '../fin/settle.js';
+import { creditBalance } from '../fin/ledger.js';
 
 const SUN = '2027-01-10 12:00';
 const [MON, TUE, WED, THU, FRI] = ['2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14', '2027-01-15'];
@@ -151,12 +153,17 @@ test('CHG-TC-10 Not-delivered meals not billed', () => {
 // 3.2 Rules, decisions and edge cases
 
 test('CHG-TC-11 Late-cancelled meal not delivered, cook paid', async () => {
-  // Counts as committed for the cook (D-11). Rider run (MOD-08) and settlement (MOD-13) are checked
-  // in their own modules' tests.
+  // Counts as committed for the cook (D-11); the rider run (MOD-08) is checked with DLV (CHG-TC-26).
   const m = mealOf(s.s4.id, MON);
   assert.equal(m.status, 'CANCELLED_LATE');
   const n = db().prepare(`SELECT COUNT(*) AS n FROM meal WHERE cook_id = ? AND date = ? AND status = 'CANCELLED_LATE'`).get(cook1.id, MON).n;
   assert.ok(ord.committed(cook1.id, MON) >= n && n === 1);
+  // Settle Mon: the cook earns 10000 paise.
+  assert.equal(settleMeal(m.id), 'MEAL_CHARGE');
+  const earning = db()
+    .prepare(`SELECT l.amount_paise FROM ledger_line l JOIN ledger_txn t ON t.id = l.txn_id WHERE t.source_type = 'MEAL' AND t.source_id = ? AND l.account = 'COOK_PAYABLE'`)
+    .get(m.id);
+  assert.equal(earning.amount_paise, -10000);
 });
 
 test('CHG-TC-12 Server time decides, not the phone', async () => {
@@ -237,10 +244,15 @@ test('CHG-TC-18 Pause longer than 20 working days refused', async () => {
 });
 
 test('CHG-TC-19 Paused meals are credited, end date unchanged', async () => {
-  // The credit itself (4 × 11000 = 44000 paise) is posted by MOD-13 settlement (FIN tests).
   const sub = db().prepare('SELECT end_date FROM subscription WHERE id = ?').get(s.s5.subscriptionId);
   assert.equal(sub.end_date, '2027-01-31');
   assert.equal(ord.meals({ subscriptionId: s.s5.subscriptionId }).at(-1).date, '2027-01-29');
+  // MOD-13 settlement credits each paused lunch: +4 × 11000 = 44000 paise.
+  const before = creditBalance(s.s5.id);
+  const paused = ord.meals({ subscriptionId: s.s5.subscriptionId }).filter((m) => m.status === 'PAUSED');
+  assert.equal(paused.length, 4);
+  for (const m of paused) assert.equal(settleMeal(m.id), 'NON_BILLABLE_CREDIT');
+  assert.equal(creditBalance(s.s5.id) - before, 44000);
 });
 
 test('CHG-TC-20 Address outside range refused', async () => {

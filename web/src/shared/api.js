@@ -54,6 +54,25 @@ export async function request(method, path, { body, query, form, signal } = {}) 
   return data;
 }
 
+/** Download a CSV export (FIN Q-29 default) with the session token, saved under `filename`. */
+export async function downloadCsv(path, query, filename) {
+  const url = new URL(BASE + path, window.location.origin);
+  for (const [k, v] of Object.entries({ ...query, format: 'csv' })) if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
+  const token = tokenStore.get();
+  const res = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) {
+    if (res.status === 401) onUnauthenticated();
+    const data = (res.headers.get('content-type') ?? '').includes('application/json') ? await res.json() : null;
+    throw new ApiError(res.status, data?.error);
+  }
+  const href = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement('a'), { href, download: filename });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(href);
+}
+
 export const api = {
   get: (path, opts) => request('GET', path, opts),
   post: (path, body, opts) => request('POST', path, { ...opts, body }),

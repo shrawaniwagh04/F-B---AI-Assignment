@@ -16,7 +16,7 @@ import { rankingRows } from './rank.js';
 /** Statuses of meals the cook makes on the day (ORD design 5.4 "to cook"; later statuses were cooked too). */
 const COOKED = ['SCHEDULED', 'LOCKED', 'READY', 'OUT_FOR_DELIVERY', 'DELIVERED', 'FAILED'];
 
-function dishOn(cookId, date) {
+export function dishOn(cookId, date) {
   return cook.menuFor(cookId, calendar.mondayOf(date))?.days.find((d) => d.date === date)?.dishName ?? null;
 }
 
@@ -113,6 +113,14 @@ export function markReady(cookId, date, { mealCodes } = {}) {
 // ---------------------------------------------------------------------------
 // Subscriber: GET /meals (ORD-T-13)
 
+/** MOD-07 BKP installs the backup / unfulfilled note for GET /meals (BKP-T-10, BKP-AC-05). */
+let backupInfo = () => null;
+export function setBackupInfo(fn) {
+  backupInfo = fn ?? (() => null);
+}
+/** The backup / unfulfilled note for one meal row (also used by SUB's subscription detail). */
+export const mealBackupInfo = (m) => backupInfo(m);
+
 export function subscriberMeals(userId, { from, to }) {
   const conn = db();
   const owned = conn.prepare(`SELECT id FROM subscription WHERE owner_id = ?`).all(userId).map((r) => r.id);
@@ -141,6 +149,7 @@ export function subscriberMeals(userId, { from, to }) {
         deliveryAddressId: m.delivery_address_id,
         mealPricePaise: m.meal_price_paise,
         deliveredAt: m.delivered_at,
+        ...backupInfo(m),
         ...changeInfo(m),
       };
     }),

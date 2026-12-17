@@ -4,7 +4,7 @@
 |---|---|
 | Parent | [`PLAN.md`](PLAN.md) (build slots, migration order, stubs, test approach) |
 | Baseline | `requirement.md` v0.3 |
-| Status | Slots 0–5 done (IAM-T-19 waits for slot 8); slot 6 next |
+| Status | Slots 0–7 done (IAM-T-19 waits for slot 8; FIN-T-16's month-end screen and the BKP-AC-04 alert wait for slot 13); slot 8 next |
 
 Each module keeps its own checklist in `tasks.md` next to its `plan.md`. This file holds the core foundation checklist and the progress table. Update the **Done** column when a module's checklist changes.
 
@@ -18,15 +18,15 @@ Each module keeps its own checklist in `tasks.md` next to its `plan.md`. This fi
 | 3 | MOD-03 SUB | [tasks](MOD-03-discovery-subscription/tasks.md) | 19 | 11 | 19 / 19 |
 | 4 | MOD-05 CHG | [tasks](MOD-05-subscription-changes/tasks.md) | 15 | 10 | 15 / 15 |
 | 5 | MOD-06 ORD | [tasks](MOD-06-daily-orders-capacity/tasks.md) | 18 | 9 | 18 / 18 |
-| 6 | MOD-13 FIN | [tasks](MOD-13-payments-payouts-reconciliation/tasks.md) | 17 | 10 | 4 / 17 |
-| 7 | MOD-07 BKP | [tasks](MOD-07-cook-unavailability-backup/tasks.md) | 14 | 9 | 0 / 14 |
+| 6 | MOD-13 FIN | [tasks](MOD-13-payments-payouts-reconciliation/tasks.md) | 17 | 10 | 13 / 17 |
+| 7 | MOD-07 BKP | [tasks](MOD-07-cook-unavailability-backup/tasks.md) | 14 | 9 | 14 / 14 |
 | 8 | MOD-08 DLV | [tasks](MOD-08-delivery-rider/tasks.md) | 21 | 10 | 0 / 21 |
 | 9 | MOD-09 BOX | [tasks](MOD-09-steel-box-tracking/tasks.md) | 11 | 6 | 0 / 11 |
-| 10 | MOD-10 CMP | [tasks](MOD-10-service-failures-compensation/tasks.md) | 14 | 9 | 0 / 14 |
+| 10 | MOD-10 CMP | [tasks](MOD-10-service-failures-compensation/tasks.md) | 14 | 9 | 14 / 14 |
 | 11 | MOD-04 PRM | [tasks](MOD-04-trial-referral/tasks.md) | 11 | 8 | 1 / 11 |
 | 12 | MOD-11 RAT | [tasks](MOD-11-ratings/tasks.md) | 9 | 7 | 0 / 9 |
 | 13 | MOD-12 OPS | [tasks](MOD-12-ops-alerts/tasks.md) | 14 | 8 | 0 / 14 |
-| | **Total** | | **215** | **110** | **108 / 215** |
+| | **Total** | | **215** | **110** | **131 / 215** |
 
 Tasks built outside their module's slot are listed in `PLAN.md` Section 2 and marked in each list.
 
@@ -96,6 +96,24 @@ Tasks built outside their module's slot are listed in `PLAN.md` Section 2 and ma
 - Cook day list: "to cook" also counts meals already handed over (`OUT_FOR_DELIVERY`, `DELIVERED`, `FAILED`), so the number does not drop once riders collect; `final` = the day's cut-off has passed.
 - Ranking reads ratings through `rat/stub.js` `ratingStats()` (tests stand in data with `setRatingStats`) until RAT-T-03. The cache is rebuilt for all cooks at once, since the mean is shared.
 - ORD-TC-13 and TC-23 (backup) are written in `bkp.test.js` (slot 7). `ord.test.js` uses a database file so ORD-TC-04 and TC-26 can open extra connections.
+
+**Build notes (slot 6, FIN):**
+
+- Settlement runs at `fin.dailySettlementTime` for every final, unsettled meal dated up to that day (catches up missed days); a meal turning final after that time is settled by the `meal.statusChanged` listener. Cancelled meals (`CANCELLED_BY_OPS`, `CANCELLED_LATE`) settle with their day, not at once. The payer's party is the subscription owner (one payer, Q-04).
+- Payouts: deductions and earnings count in the week they are posted (`created_at`), so a deduction posted after Monday's run falls into next week (FIN-TC-19). A week's net subtracts payouts still `PENDING`, so an unpaid week is not paid twice.
+- Refunds take an optional `idempotencyKey` from the screen (one per form); without it each call is a new refund, still capped by the credit. `GET /fin/subscribers/:id/credit` is added for FIN-S07 (derived from the screen's contents).
+- `ledger_txn.note` holds the reason of a reversal and the reference of a payout (FIN-TC-37); the design's data model has no column for them.
+- FIN-T-16 is built except FIN-S06 month end (needs FIN-T-14, slot 13). FIN-TC-07, 20, 27 wait for reconciliation (slot 13); FIN-TC-11, 12 for MOD-10 incidents (slot 10). FIN-TC-24 tests the posting only; the referral flow is PRM (slot 11).
+- CHG-TC-11 and TC-19 now also check the settlement amounts.
+
+**Build notes (slot 7, BKP):**
+
+- ORD's `setUnavailabilityCheck` stub is replaced by BKP's check. GET /meals and the subscription detail show `backup` / `unfulfilled` through an ORD read hook (`setBackupInfo`).
+- Main reason for `UNFULFILLED` is the last filter that emptied the list; if every remaining candidate's `tryAssign` fails, the reason is `NO_CAPACITY`.
+- Manual assignment: `dlv.deliverBy` (12:30, D-18) is added now as a setting, because BKP needs it before DLV exists. `GET /ops/meals/:id/candidates` is added for BKP-S05 (derived from the screen's contents).
+- Drop-outs count reports by `reported_at` within 30 days and leave out `DEACTIVATED` rows (analyst proposal). A `DEACTIVATED` day off cannot be withdrawn.
+- ORD-TC-13 and TC-23 are now real tests in `bkp.test.js`. BKP-TC-03 sends both reports at once over HTTP; the server handles them one at a time, so true interleaving is not exercised.
+- The `NO_BACKUP` alert (BKP-TC-06, BKP-AC-04) is only the `meal.unfulfilled` event until OPS-T-05 (slot 13).
 
 ## 3. Stubs to Remove
 

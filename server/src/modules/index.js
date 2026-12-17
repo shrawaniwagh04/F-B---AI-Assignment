@@ -16,7 +16,8 @@ import sub from './sub/index.js';
 import chg from './chg/index.js';
 import ord from './ord/index.js';
 import fin from './fin/index.js';
+import bkp from './bkp/index.js';
 
-export const modules = [iam, cook, sub, chg, ord, fin];
+export const modules = [iam, cook, sub, chg, ord, fin, bkp];
 
 export default modules;
