@@ -34,6 +34,22 @@ This folder is its own git repo (branch `main`). Its parent folder `..` is a **d
 - Fixed section order. **spec.md:** Purpose, Scope, Traced Requirements, Workflows, Data, Business Rules, Edge Cases, Acceptance Criteria, Open Questions, Dependencies, Security, Analyst Proposals. **design.md:** 1 Summary, 2 Spec deltas (v0.3), 3 Interim defaults, 4 Data model, 5 Logic, 6 API, 7 Events and jobs, 8 Screens, 9 Security, 10 Acceptance criteria → tests, 11 Open items.
 - Suggested order for writing and building: MOD-01, 02, 03, 05, 06, 13, 07, 08, 09, 10, 04, 11, 12.
 
+## Session exports (required at the end of every development session)
+
+Do these steps, in this order, before a development session ends (a session that changed code, specs or tasks):
+
+1. **Update progress first.** Tick the boxes in the module's `tasks.md`, then update the **Done** column, the totals and the **Status** line in [modules/TASKS.md](modules/TASKS.md). Record any deviation from a spec or design in that slot's **Build notes** in `TASKS.md` (or under "Spec deltas" in the module's `design.md`).
+2. **Write the session summary** to `chat-exports/<module>-<YYYY-MM-DD>.md`. For `<module>` use the module folder prefix and code, for example `MOD-07-bkp`. For work that is not tied to a module use `core`, `docs` or `tooling`. If a session covers several modules, use the main one and list the others inside. If the file already exists, add `-2`, `-3` and so on; never overwrite an export. The summary has these sections:
+   - **Scope**: the modules and task IDs worked on.
+   - **Implementation decisions**: each non-obvious choice with its reason and its trace (`FR`/`BR`/`D-xx`/`Q-xx`, interim default, setting key). This is the part that must be preserved.
+   - **Files changed**: the main ones.
+   - **Tests**: the command you ran and its pass/fail result, quoted faithfully.
+   - **Progress**: the before and after counts from `TASKS.md`.
+   - **Open items / next steps**.
+3. **Export the full transcript:** ask the user to run `/export chat-exports/<same-name>.txt`. Claude cannot run `/export` itself.
+
+The date is the IST date of the session. `chat-exports/` is committed with the repo.
+
 ## Agreed design (DESIGN.md), for when code is written
 
 - **Stack:** Node.js + Express REST API, SQLite through `node:sqlite`, one React + Vite web build with route areas `/customer`, `/cook`, `/rider` (a PWA that works offline using IndexedDB) and `/ops`. One server process.

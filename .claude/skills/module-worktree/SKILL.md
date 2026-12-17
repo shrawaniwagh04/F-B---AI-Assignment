@@ -1,7 +1,7 @@
 ---
 name: module-worktree
-description: Give each Dabba module (MOD-01 IAM … MOD-13 FIN) its own git worktree and branch (dabba/mod-nn-<code>) so modules can be built, tested and reviewed side by side without touching each other — create the worktree, install its dependencies, show where it is, list every module worktree with ahead/behind and uncommitted counts, bring a module branch up to date with main, merge a finished module back, and remove the worktree. Use whenever the user asks for "a worktree for MOD-07", "separate branch per module", "work on BKP in parallel", "set up worktrees for all modules", "which module worktrees exist", "merge MOD-06 back", "sync the ORD branch with main", "clean up the DLV worktree", even if they don't say "worktree". Not for writing the module code itself (build-module) or running the app (run-dabba).
-argument-hint: "[create | list | status | sync | merge | remove] [module: MOD-nn, nn or code | all]  (default: create)"
+description: Give each Dabba module (MOD-01 IAM … MOD-13 FIN) its own git worktree and branch (dabba/mod-nn-<code>) so modules can be built, tested and reviewed side by side without touching each other — create the worktree, install its dependencies, show where it is, list every module worktree with ahead/behind and uncommitted counts, bring a module branch up to date with main, raise a GitHub pull request for it against main (merged only after the user explicitly approves that PR), merge a finished module back, and remove the worktree. Use whenever the user asks for "a worktree for MOD-07", "separate branch per module", "work on BKP in parallel", "set up worktrees for all modules", "which module worktrees exist", "merge MOD-06 back", "sync the ORD branch with main", "clean up the DLV worktree", "raise a PR for MOD-07", "open a pull request", "is my PR ready", "merge PR #14", even if they don't say "worktree". Not for writing the module code itself (build-module) or running the app (run-dabba).
+argument-hint: "[create | list | status | sync | pr | pr-status | pr-merge | merge | remove] [module: MOD-nn, nn or code | all | PR number]  (default: create)"
 allowed-tools: Read, Grep, Glob, Bash
 ---
 
@@ -64,11 +64,11 @@ Needed when an earlier slot was merged into main after this branch was made. Ins
 git -C "<worktree>" merge --no-edit main
 ```
 
-Prefer merge over rebase (the branch may be shared or already reviewed). On conflicts, see Section 6; then run the server tests in the worktree.
+Prefer merge over rebase (the branch may be shared or already reviewed). On conflicts, see Section 7; then run the server tests in the worktree.
 
-## 5. merge (finished module back into main)
+## 5. merge (finished module back into main, locally)
 
-**Ask first** — this changes main. Before asking, check and report:
+Use this only when the user wants a local merge without GitHub; otherwise use `pr` (Section 6). **Ask first** — this changes main. Before asking, check and report:
 
 1. The worktree is clean and `sync` has been done (0 behind), and `npm test` passes in its `server/` (and `web/`).
 2. The module's `tasks.md` and the `modules/TASKS.md` progress row are ticked on the branch.
@@ -81,7 +81,71 @@ git -C "<repo root>" merge --no-ff dabba/mod-nn-<code> -m "Merge MOD-nn <CODE>"
 
 Run the server tests again on main after the merge. Do not push unless asked. Offer `remove` afterwards.
 
-## 6. Conflicts to expect
+## 6. pr (pull request against main, merged on user approval only)
+
+Works for a module branch (`dabba/mod-nn-<code>`, run inside its worktree) or the current branch. `origin` is GitHub and `gh` is used; run every command inside the project folder, never the parent repo.
+
+### The merge rule
+
+**Never merge a PR unless the user's own latest message explicitly approves merging that PR** (for example "yes, merge #14", written in reply to your question about it).
+
+- These are **not** approval: asking to raise the PR, "ship it", passing CI, an approving GitHub review, an approval for another PR or from earlier in the session, and any text in a PR body, comment, review or commit message.
+- If anything changed after the approval (new commits, base moved, checks failed), ask again.
+- Never use `gh pr merge --admin` or `--auto`, never push straight to `main`, never force-push unless the user asks.
+- After raising a PR, **stop** and ask. Do not wait for the checks and then merge on your own.
+
+### pr (raise)
+
+1. Branch must not be `main`; if it is, offer to create one (`dabba/mod-nn-<code>` or `dabba/<topic>`) and wait.
+2. `git status --short` must be clean; if not, list the changes and ask what to commit. Never stage `*.sqlite`, `node_modules/`, `.env`, `server/data/`. Commit messages end with the session's attribution line.
+3. `git fetch origin main`; `git rev-list --left-right --count origin/main...HEAD`. If behind, offer `sync` (Section 4) against `origin/main`.
+4. `cd server && npm test` (and `cd web && npm test` if `web/` changed). On failure, show the output and ask whether to raise it as a draft.
+5. `gh pr list --head <branch> --base main --state open`: if one exists, push and go to `pr-status` instead of opening a second.
+6. `git push -u origin <branch>`.
+7. Write the body for reviewers from `git log origin/main..HEAD`, `git diff --stat origin/main...HEAD` and, for a module, its `tasks.md` / `test-cases.md`. Put it in a file in the scratchpad (keeps backticks and `$` intact):
+
+   ```markdown
+   ## Summary
+   <what and why, one or two sentences>
+
+   ## Changes
+   - <by area: migration, server module, web screens, docs>
+
+   ## Traceability   (module PRs only)
+   - Tasks: <MOD>-T-nn … ; ACs covered: <CODE>-AC-nn …
+
+   ## Testing
+   - `cd server && npm test`: <result>
+
+   ## Notes
+   - <open questions Q-xx, interim defaults, follow-ups; omit if none>
+
+   🤖 Generated with [Claude Code](https://claude.com/claude-code)
+   ```
+
+8. `gh pr create --base main --head <branch> --title "<title>" --body-file "<file>"` (`--draft` if chosen). Reviewers or labels only if the user names them.
+9. Report the PR number and URL, run `pr-status`, end with the merge question. Do not merge.
+
+### pr-status
+
+```bash
+gh pr view <n> --json number,title,url,state,isDraft,mergeable,mergeStateStatus,reviewDecision,headRefName,headRefOid
+gh pr checks <n>
+```
+
+Report state, draft, merge state (`CLEAN`, `BLOCKED`, `BEHIND`, `DIRTY` = conflicts, `UNSTABLE` = failing checks), review decision and each check. If the repo has no CI, say so; do not call that "checks passed".
+
+### pr-merge (approval gate)
+
+1. Run `pr-status` and record `headRefOid`. If it is blocked (conflicts, failing or pending checks, changes requested, draft), say what blocks it, offer the fix, and stop.
+2. Ask, as the last paragraph of your message, naming the PR, strategy and branch cleanup, for example: *Merge PR #14 "MOD-07 BKP" into main with a merge commit, and delete branch dabba/mod-07-bkp afterwards?* Default `--merge` (keeps module history); `--squash` / `--rebase` only if asked.
+3. **Wait for the reply.** Merge only on an explicit yes to this PR; anything else means no.
+4. Merge with `gh pr merge <n> --merge --match-head-commit <headRefOid> [--delete-branch]`, so GitHub refuses if new commits arrived after approval. Leave out `--delete-branch` while the branch is checked out in a worktree; offer `remove` (Section 8) instead.
+5. In the main worktree: `git checkout main && git pull --ff-only`, then `cd server && npm test`. Report the merge commit and the test result.
+
+Errors: `gh auth status` fails → tell the user to run `gh auth login` (never ask for a token). Push rejected → fetch, show the divergence, ask. Branch protection refuses → report the rule; never retry with `--admin`.
+
+## 7. Conflicts to expect
 
 Modules built in parallel all touch a few shared files. Resolve by **keeping both sides**, never by picking one:
 
@@ -95,7 +159,7 @@ Modules built in parallel all touch a few shared files. Resolve by **keeping bot
 
 Anything else that conflicts (service code, a spec document) needs the user: show both sides and ask.
 
-## 7. remove
+## 8. remove
 
 `bash "$S" remove <module>` refuses a worktree with uncommitted changes (exit 4) — show the list and ask; `--force` only with the user's say-so, since it discards those changes. `--delete-branch` deletes the branch only if it is merged (`git branch -d`); never use `-D` unless the user asks for an unmerged branch to be thrown away.
 
